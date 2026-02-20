@@ -44,8 +44,15 @@ export const getBookDetails = async (workId) => {
 
     let authorId = null;
     if (data.authors && data.authors.length > 0) {
-       // authors[0].author.key usually looks like "/authors/OL1234A"
-       authorId = data.authors[0].author.key;
+       // OpenLibrary formats this weirdly across different books.
+       // E.g. { author: { key: "/authors/OL123" } }
+       // or { key: "/authors/OL123" }
+       const firstAuthorWrapper = data.authors[0];
+       if (firstAuthorWrapper.author && firstAuthorWrapper.author.key) {
+           authorId = firstAuthorWrapper.author.key;
+       } else if (firstAuthorWrapper.key) {
+           authorId = firstAuthorWrapper.key;
+       }
     }
 
     return {
