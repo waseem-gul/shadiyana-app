@@ -88,3 +88,20 @@ export const getCoverUrl = (coverId, size = 'L') => {
   if (!coverId) return null; // We could return a placeholder URL here
   return `${COVERS_API_URL}/${coverId}-${size}.jpg`;
 };
+
+export const getBookRatings = async (workId) => {
+  try {
+    const id = workId.replace('/works/', ''); 
+    const response = await fetch(`${WORKS_API_URL}/${id}/ratings.json`);
+    if (!response.ok) throw new Error('Network response was not ok');
+    
+    const data = await response.json();
+    return {
+      average: data?.summary?.average || 0,
+      count: data?.summary?.count || 0,
+    };
+  } catch (error) {
+    console.error(`Error fetching ratings for work ${workId}:`, error);
+    return { average: 0, count: 0 };
+  }
+};
