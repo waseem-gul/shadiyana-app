@@ -12,8 +12,8 @@ export default function RootLayout() {
                 contentStyle: { backgroundColor: theme.colors.background },
             }}>
             <Stack.Screen name="index" options={{ title: 'Home', headerShown: false }} />
-            <Stack.Screen name="search" options={{ title: 'Search Book' }} />
-            <Stack.Screen name="book/[id]" options={{ title: 'Book Details' }} />
+            <Stack.Screen name="search" options={{ title: 'Search Book', headerBackTitle: 'Home' }} />
+            <Stack.Screen name="book/[id]" options={{ title: 'Book Details', headerBackTitle: 'Search' }} />
         </Stack>
     );
 }

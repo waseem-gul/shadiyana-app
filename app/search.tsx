@@ -56,7 +56,7 @@ export default function SearchScreen() {
             >
                 <View style={styles.tileContent}>
                     <Text style={styles.bookTitle} numberOfLines={1}>{item.title}</Text>
-                    <Text style={styles.bookAuthor} numberOfLines={1}>{item.author}</Text>
+                    <Text style={styles.bookAuthor} numberOfLines={1}>by {item.author}</Text>
                 </View>
             </TouchableOpacity>
         );
@@ -67,7 +67,7 @@ export default function SearchScreen() {
             <View style={styles.container}>
 
                 <View style={styles.searchContainer}>
-                    <Search color={theme.colors.textLight} size={20} style={styles.searchIcon} />
+                    <Search color={theme.colors.textLight} size={28} style={styles.searchIcon} />
                     <TextInput
                         style={styles.searchInput}
                         placeholder="Book title or author"
@@ -120,13 +120,15 @@ const styles = StyleSheet.create({
     searchContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F5F5F5',
+        backgroundColor: '#FAFAFA',
         borderRadius: theme.borderRadius.md,
-        marginHorizontal: theme.spacing.md,
+        borderColor: '#E8E8E8',
+        borderWidth: 1,
+        marginHorizontal: theme.spacing.lg,
         marginBottom: theme.spacing.md,
         marginTop: theme.spacing.sm,
         paddingHorizontal: theme.spacing.sm,
-        height: 44,
+        height: 54,
     },
     searchIcon: {
         marginRight: theme.spacing.sm,
@@ -143,16 +145,8 @@ const styles = StyleSheet.create({
     },
     tile: {
         backgroundColor: '#FFFFFF',
-        borderRadius: theme.borderRadius.md,
-        padding: theme.spacing.md,
+        padding: theme.spacing.sm,
         marginBottom: theme.spacing.sm,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.05,
-        shadowRadius: 2,
-        elevation: 2,
-        borderWidth: 1,
-        borderColor: theme.colors.border,
     },
     tileContent: {
         flex: 1,
@@ -160,7 +154,7 @@ const styles = StyleSheet.create({
     bookTitle: {
         fontSize: 18,
         fontWeight: '600',
-        color: theme.colors.primary,
+        color: theme.colors.textPrimary,
         marginBottom: 4,
     },
     bookAuthor: {

@@ -83,6 +83,10 @@ export default function BookScreen() {
                             <Text style={styles.title}>{displayTitle}</Text>
                             <Text style={styles.author}>{displayAuthorName}</Text>
 
+                            <View style={styles.metaRow}>
+                                {year && <Text style={styles.metaText}>First published: {year}</Text>}
+                            </View>
+
                             {ratings.count > 0 && (
                                 <View style={styles.ratingRow}>
                                     <Star color="#FFD700" fill="#FFD700" size={18} />
@@ -91,10 +95,6 @@ export default function BookScreen() {
                                     </Text>
                                 </View>
                             )}
-
-                            <View style={styles.metaRow}>
-                                {year && <Text style={styles.metaText}>First published: {year}</Text>}
-                            </View>
                         </View>
 
                         <View style={styles.sectionContainer}>
@@ -177,9 +177,9 @@ const styles = StyleSheet.create({
         marginVertical: theme.spacing.md,
     },
     coverImage: {
-        width: 160,
-        height: 240,
-        borderRadius: theme.borderRadius.md,
+        width: 196,
+        height: 300,
+        borderRadius: theme.borderRadius.lg,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.1,
@@ -192,14 +192,14 @@ const styles = StyleSheet.create({
         marginBottom: theme.spacing.lg,
     },
     title: {
-        fontSize: 24,
+        fontSize: 18,
         fontWeight: 'bold',
-        color: theme.colors.primary,
+        color: theme.colors.text,
         textAlign: 'center',
         marginBottom: theme.spacing.xs,
     },
     author: {
-        fontSize: 18,
+        fontSize: 16,
         color: theme.colors.textLight,
         marginBottom: theme.spacing.sm,
         textAlign: 'center',
@@ -207,7 +207,6 @@ const styles = StyleSheet.create({
     ratingRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: theme.spacing.sm,
     },
     ratingText: {
         fontSize: 16,
@@ -222,6 +221,8 @@ const styles = StyleSheet.create({
     metaRow: {
         flexDirection: 'row',
         alignItems: 'center',
+        fontSize: 16,
+        marginBottom: theme.spacing.md,
     },
     reviewCard: {
         backgroundColor: '#F9F9F9',
@@ -246,7 +247,7 @@ const styles = StyleSheet.create({
     paragraph: {
         fontSize: 16,
         lineHeight: 24,
-        color: theme.colors.text,
+        color: theme.colors.textLight,
         textAlign: 'left',
     },
     bottomSpacer: {

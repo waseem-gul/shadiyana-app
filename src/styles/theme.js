@@ -2,8 +2,9 @@ export const theme = {
   colors: {
     primary: '#55D4AE',
     background: '#FFFFFF',
-    text: '#333333',
-    textLight: '#888888',
+    text: '#19191B',
+    textPrimary: '#2FB78E',
+    textLight: '#9D9D9D',
     border: '#E0E0E0',
   },
   spacing: {
