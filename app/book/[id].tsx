@@ -1,17 +1,49 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check } from 'lucide-react-native';
-import React from 'react';
-import { Image, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { mockBooks } from '../../src/data/mockBooks';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Image, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { theme } from '../../src/styles/theme';
 
+import { getAuthorDetails, getBookDetails, getCoverUrl } from '../../src/api/openLibrary';
+
 export default function BookScreen() {
-    const { id } = useLocalSearchParams();
+    const { id, cover, title, author, year } = useLocalSearchParams();
     const router = useRouter();
 
-    const book = mockBooks.find(b => b.id === id);
+    const [bookDetails, setBookDetails] = useState<any>(null);
+    const [authorDetails, setAuthorDetails] = useState<any>(null);
+    const [isLoading, setIsLoading] = useState(true);
 
-    if (!book) {
+    // Fallback to params while loading
+    const displayTitle = bookDetails?.title || title || 'Unknown Title';
+    const displayAuthorName = authorDetails?.name || author || 'Unknown Author';
+
+    // Use passed cover ID or fallback
+    const coverUrl = getCoverUrl(cover, 'L') || 'https://via.placeholder.com/160x240.png?text=No+Cover';
+
+    useEffect(() => {
+        const fetchData = async () => {
+            setIsLoading(true);
+
+            const workData = await getBookDetails(id);
+            setBookDetails(workData);
+
+            if (workData && workData.authorId) {
+                const authorData = await getAuthorDetails(workData.authorId);
+                setAuthorDetails(authorData);
+            }
+
+            setIsLoading(false);
+        };
+
+        if (id) {
+            fetchData();
+        } else {
+            setIsLoading(false);
+        }
+    }, [id]);
+
+    if (!id) {
         return (
             <View style={styles.centerContainer}>
                 <Text style={styles.errorText}>Book not found.</Text>
@@ -24,52 +56,58 @@ export default function BookScreen() {
 
     return (
         <SafeAreaView style={styles.safeArea}>
-            <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
-                <View style={styles.header}>
-                    <TouchableOpacity onPress={() => router.back()} style={styles.backButtonHeader}>
-                        <Text style={styles.backText}>Back</Text>
-                    </TouchableOpacity>
+            {isLoading ? (
+                <View style={styles.centerContainer}>
+                    <ActivityIndicator size="large" color={theme.colors.primary} />
+                    <Text style={{ marginTop: 10, color: theme.colors.textLight }}>Fetching details...</Text>
                 </View>
+            ) : (
+                <>
+                    <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
 
-                <View style={styles.coverContainer}>
-                    <Image
-                        source={{ uri: book.coverImage }}
-                        style={styles.coverImage}
-                        resizeMode="cover"
-                    />
-                </View>
+                        <View style={styles.coverContainer}>
+                            <Image
+                                source={{ uri: coverUrl }}
+                                style={styles.coverImage}
+                                resizeMode="cover"
+                            />
+                        </View>
 
-                <View style={styles.infoContainer}>
-                    <Text style={styles.title}>{book.title}</Text>
-                    <Text style={styles.author}>{book.author}</Text>
+                        <View style={styles.infoContainer}>
+                            <Text style={styles.title}>{displayTitle}</Text>
+                            <Text style={styles.author}>{displayAuthorName}</Text>
 
-                    <View style={styles.metaRow}>
-                        <Text style={styles.metaText}>{book.publishedDate}</Text>
-                        <Text style={styles.metaDot}> • </Text>
-                        <Text style={styles.metaText}>{book.reviews}</Text>
+                            <View style={styles.metaRow}>
+                                {year && <Text style={styles.metaText}>First published: {year}</Text>}
+                            </View>
+                        </View>
+
+                        <View style={styles.sectionContainer}>
+                            <Text style={styles.sectionHeading}>About the author</Text>
+                            <Text style={styles.paragraph}>
+                                {authorDetails?.bio || 'No author biography available.'}
+                            </Text>
+                        </View>
+
+                        <View style={styles.sectionContainer}>
+                            <Text style={styles.sectionHeading}>Overview</Text>
+                            <Text style={styles.paragraph}>
+                                {bookDetails?.description || 'No overview available.'}
+                            </Text>
+                        </View>
+
+                        {/* Space for the bottom button */}
+                        <View style={styles.bottomSpacer} />
+                    </ScrollView>
+
+                    <View style={styles.bottomBar}>
+                        <TouchableOpacity style={styles.readButton}>
+                            <Check color={theme.colors.background} size={24} style={styles.checkIcon} />
+                            <Text style={styles.readButtonText}>Book Read</Text>
+                        </TouchableOpacity>
                     </View>
-                </View>
-
-                <View style={styles.sectionContainer}>
-                    <Text style={styles.sectionHeading}>About the author</Text>
-                    <Text style={styles.paragraph}>{book.aboutAuthor}</Text>
-                </View>
-
-                <View style={styles.sectionContainer}>
-                    <Text style={styles.sectionHeading}>Overview</Text>
-                    <Text style={styles.paragraph}>{book.overview}</Text>
-                </View>
-
-                {/* Space for the bottom button */}
-                <View style={styles.bottomSpacer} />
-            </ScrollView>
-
-            <View style={styles.bottomBar}>
-                <TouchableOpacity style={styles.readButton}>
-                    <Check color={theme.colors.background} size={24} style={styles.checkIcon} />
-                    <Text style={styles.readButtonText}>Book Read</Text>
-                </TouchableOpacity>
-            </View>
+                </>
+            )}
         </SafeAreaView>
     );
 }
@@ -102,17 +140,6 @@ const styles = StyleSheet.create({
     scrollContainer: {
         paddingBottom: 100, // Make room for bottom bar
     },
-    header: {
-        paddingHorizontal: theme.spacing.md,
-        paddingVertical: theme.spacing.sm,
-    },
-    backButtonHeader: {
-        padding: theme.spacing.xs,
-    },
-    backText: {
-        color: theme.colors.primary,
-        fontSize: 16,
-    },
     coverContainer: {
         alignItems: 'center',
         marginVertical: theme.spacing.md,
@@ -125,6 +152,7 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.1,
         shadowRadius: 6,
+        backgroundColor: '#F5F5F5',
     },
     infoContainer: {
         alignItems: 'center',
@@ -149,10 +177,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     metaText: {
-        fontSize: 14,
-        color: theme.colors.textLight,
-    },
-    metaDot: {
         fontSize: 14,
         color: theme.colors.textLight,
     },
